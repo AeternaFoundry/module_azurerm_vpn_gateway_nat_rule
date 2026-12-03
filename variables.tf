@@ -63,6 +63,22 @@ EOT
     ])
     error_message = "must be one of: Instance0, Instance1"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_gateway_nat_rules : (
+        v.mode == null || (contains(["EgressSnat", "IngressSnat"], v.mode))
+      )
+    ])
+    error_message = "must be one of: EgressSnat, IngressSnat"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_gateway_nat_rules : (
+        v.type == null || (contains(["Dynamic", "Static"], v.type))
+      )
+    ])
+    error_message = "must be one of: Dynamic, Static"
+  }
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
