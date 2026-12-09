@@ -22,5 +22,15 @@ resource "azurerm_vpn_gateway_nat_rule" "vpn_gateway_nat_rules" {
       port_range    = internal_mapping.value.port_range
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
