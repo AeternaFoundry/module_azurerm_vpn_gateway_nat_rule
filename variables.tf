@@ -53,6 +53,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.vpn_gateway_nat_rules : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.vpn_gateway_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_gateway_nat_rules : (
         v.external_mapping == null || alltrue([for item in v.external_mapping : (item.port_range == null || (length(item.port_range) > 0))])
       )
     ])
@@ -72,7 +80,7 @@ EOT
         v.ip_configuration_id == null || (contains(["Instance0", "Instance1"], v.ip_configuration_id))
       )
     ])
-    error_message = "must be one of: Instance0, Instance1"
+    error_message = "must be one of: \"Instance0\", \"Instance1\""
   }
   validation {
     condition = alltrue([
@@ -80,7 +88,7 @@ EOT
         v.mode == null || (contains(["EgressSnat", "IngressSnat"], v.mode))
       )
     ])
-    error_message = "must be one of: EgressSnat, IngressSnat"
+    error_message = "must be one of: \"EgressSnat\", \"IngressSnat\""
   }
   validation {
     condition = alltrue([
@@ -88,8 +96,8 @@ EOT
         v.type == null || (contains(["Dynamic", "Static"], v.type))
       )
     ])
-    error_message = "must be one of: Dynamic, Static"
+    error_message = "must be one of: \"Dynamic\", \"Static\""
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
